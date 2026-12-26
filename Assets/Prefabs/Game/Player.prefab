@@ -145,7 +145,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77300ce801484a94ada860d1ba475cfa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: a8da8841937948bcb294199287f76961, type: 2}
+  m_SparkPrefab: {fileID: 8071506029782113075, guid: 3facfddc0bbc485c96263b779a3967f2, type: 3}
   m_Size: 0.9
   m_Lifetime: 0.35
 --- !u!114 &5207341196023874411

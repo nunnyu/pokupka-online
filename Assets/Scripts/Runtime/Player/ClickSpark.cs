@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Pokupka
 {
@@ -7,7 +6,7 @@ namespace Pokupka
     public class ClickSpark : MonoBehaviour
     {
         [SerializeField]
-        Material m_Material;
+        Transform m_SparkPrefab;
         [SerializeField]
         float m_Size = 0.9f;
         [SerializeField]
@@ -18,13 +17,13 @@ namespace Pokupka
 
         public void Play(Vector3 position)
         {
-            if (m_Material == null)
+            if (m_SparkPrefab == null)
             {
                 return;
             }
             if (m_Spark == null)
             {
-                m_Spark = CreateSpark();
+                m_Spark = Instantiate(m_SparkPrefab);
             }
             m_Spark.position = position + Vector3.up * 0.02f;
             m_Spark.gameObject.SetActive(true);
@@ -47,7 +46,7 @@ namespace Pokupka
                 m_Age = -1f;
                 return;
             }
-            m_Spark.localScale = Vector3.one * (m_Size * Mathf.Sqrt(Mathf.Sin(t * Mathf.PI)));
+            m_Spark.localScale = Vector3.one * m_Size * Mathf.Sqrt(Mathf.Sin(t * Mathf.PI));
             m_Spark.rotation = Quaternion.Euler(0f, t * 90f, 0f);
         }
 
@@ -57,26 +56,6 @@ namespace Pokupka
             {
                 Destroy(m_Spark.gameObject);
             }
-        }
-
-        Transform CreateSpark()
-        {
-            var spark = new GameObject("ClickSpark");
-            spark.AddComponent<MeshFilter>().sharedMesh = CreateQuad();
-            var renderer = spark.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = m_Material;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            return spark.transform;
-        }
-
-        static Mesh CreateQuad()
-        {
-            var mesh = new Mesh { name = "ClickSpark" };
-            mesh.SetVertices(new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(0.5f, 0f, -0.5f), new Vector3(0.5f, 0f, 0.5f), new Vector3(-0.5f, 0f, 0.5f) });
-            mesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) });
-            mesh.SetNormals(new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
-            mesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
-            return mesh;
         }
     }
 }
