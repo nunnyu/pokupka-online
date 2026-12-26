@@ -46,6 +46,3 @@ __pycache__/
 *.pyc
 .env
 *.sqlite3
-
-# local dev config 
-/StartupConfiguration.json

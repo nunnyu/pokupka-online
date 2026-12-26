@@ -15,9 +15,14 @@ namespace Pokupka
         /// used in ApprovalCheck. This is intended as a bit of light protection against DOS attacks that rely on sending silly big buffers of garbage.
         /// </summary>
         const int k_MaxConnectPayload = 1024;
+
+        [SerializeField]
+        int m_MaxPlayers = 8;
+
         NetworkManager m_NetworkManager;
 
-        void Start()
+        // Awake so this is set before CustomNetworkManager starts the server in Start.
+        void Awake()
         {
             m_NetworkManager = GetComponent<NetworkManager>();
             if (m_NetworkManager != null)
@@ -42,7 +47,7 @@ namespace Pokupka
                 return;
             }
 
-            if (m_NetworkManager.ConnectedClients.Count >= CustomNetworkManager.Singleton.ExpectedPlayers)
+            if (m_NetworkManager.ConnectedClients.Count >= m_MaxPlayers)
             {
                 Debug.Log("Rejecting player since server is full");
                 response.Approved = false;
