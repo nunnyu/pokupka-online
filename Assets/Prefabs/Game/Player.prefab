@@ -73,7 +73,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2299898313914675259}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e96cb6065543e43c4a752faaa1468eb1, type: 3}
+  m_Script: {fileID: 11500000, guid: 62cddaa75bc0427c8ba072252b079bc4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
@@ -113,11 +113,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
-  m_MoveSpeed: 6
+  m_MoveSpeed: 4
   m_WorldHalfSize: 60
   m_HeldResendInterval: 0.1
   m_Gravity: 25
-  m_KnockbackDrag: 8
   m_GroundLayer: Ground
   m_CharacterLayer: Characters
 --- !u!114 &2482730006718224568

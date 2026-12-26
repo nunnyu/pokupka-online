@@ -1,12 +1,12 @@
-using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Pokupka
 {
-    // Owner sends the clicked point, server validates it, finds a path with A* and walks it with a CharacterController.
-    [RequireComponent(typeof(CharacterController))]
+    // Owner sends the clicked point, server validates it and walks straight there with a CharacterController.
+    // The owner predicts the same walk right away, pulled toward the server position (for lag).
+    [RequireComponent(typeof(CharacterController), typeof(PlayerNetworkTransform))]
     public class PlayerMovement : NetworkBehaviour
     {
         [SerializeField]
@@ -17,35 +17,35 @@ namespace Pokupka
         float m_HeldResendInterval = 0.1f;
         [SerializeField]
         float m_Gravity = 25f;
-        [SerializeField, Tooltip("How fast knockback slows down")]
-        float m_KnockbackDrag = 8f;
         [SerializeField]
         string m_GroundLayer = "Ground";
         [SerializeField]
         string m_CharacterLayer = "Characters";
 
         const float k_StuckTimeout = 0.4f;
-        const int k_MaxReplans = 2;
         const float k_ArriveDistance = 0.05f;
-        const float k_WaypointDistance = 0.35f;
+        const float k_CorrectionSharpness = 8f;
+        const float k_SnapDistance = 3f;
+        const float k_CorrectionTolerance = 0.25f;
 
         CharacterController m_Controller;
+        PlayerNetworkTransform m_NetworkTransform;
         ClickSpark m_ClickSpark;
         int m_GroundMask;
         int m_ClickMask;
 
-        readonly List<Vector3> m_Path = new List<Vector3>();
-        int m_PathIndex;
+        Vector3? m_Goal;
         float m_NextResendTime;
         float m_VerticalSpeed;
         float m_StuckTime;
-        Vector3 m_Goal;
-        int m_Replans;
-        Vector3 m_Knockback;
+        float m_LastWalkTime;
+
+        bool IsPredicting => IsOwner && !IsServer;
 
         void Awake()
         {
             m_Controller = GetComponent<CharacterController>();
+            m_NetworkTransform = GetComponent<PlayerNetworkTransform>();
             m_ClickSpark = GetComponent<ClickSpark>();
             m_GroundMask = LayerMask.GetMask(m_GroundLayer);
             m_ClickMask = ~LayerMask.GetMask(m_CharacterLayer, "UI", "Ignore Raycast");
@@ -56,19 +56,16 @@ namespace Pokupka
             if (IsServer)
             {
                 Teleport(new Vector3(Random.Range(-3f, 3f), 1f, Random.Range(-3f, 3f)));
-                NavGrid.Instance.EnsureBuilt();
+            }
+            if (IsPredicting)
+            {
+                m_NetworkTransform.KeepLocalTransform = true;
             }
         }
 
-        // Server only. Adds a push that fades out, e.g. from getting hit.
-        public void AddKnockback(Vector3 velocity)
+        public override void OnNetworkDespawn()
         {
-            if (!IsServer)
-            {
-                return;
-            }
-            velocity.y = 0f;
-            m_Knockback += velocity;
+            m_NetworkTransform.KeepLocalTransform = false;
         }
 
         public void Teleport(Vector3 position)
@@ -87,6 +84,11 @@ namespace Pokupka
             if (IsServer)
             {
                 Simulate();
+            }
+            else if (IsPredicting)
+            {
+                Simulate();
+                Reconcile();
             }
         }
 
@@ -115,6 +117,10 @@ namespace Pokupka
 
             m_NextResendTime = Time.time + m_HeldResendInterval;
             RequestMoveServerRpc(hit.point);
+            if (IsPredicting && IsValidDestination(hit.point))
+            {
+                SetGoal(hit.point);
+            }
             if (clicked && m_ClickSpark != null)
             {
                 m_ClickSpark.Play(hit.point);
@@ -128,20 +134,13 @@ namespace Pokupka
             {
                 return;
             }
-            m_Goal = destination;
-            m_Replans = 0;
-            PlanPath();
+            SetGoal(destination);
         }
 
-        void PlanPath()
+        void SetGoal(Vector3 destination)
         {
-            Vector3 feet = transform.position + Vector3.down * (m_Controller.height * 0.5f);
-            m_PathIndex = 0;
+            m_Goal = destination;
             m_StuckTime = 0f;
-            if (!NavGrid.Instance.FindPath(feet, m_Goal, m_Path))
-            {
-                m_Path.Clear();
-            }
         }
 
         bool IsValidDestination(Vector3 destination)
@@ -161,48 +160,68 @@ namespace Pokupka
         {
             float deltaTime = Time.deltaTime;
             Vector3 walk = Vector3.zero;
-            while (m_PathIndex < m_Path.Count)
+            if (m_Goal.HasValue)
             {
-                Vector3 toWaypoint = m_Path[m_PathIndex] - transform.position;
-                toWaypoint.y = 0f;
-                float distance = toWaypoint.magnitude;
-                bool isLast = m_PathIndex == m_Path.Count - 1;
-                if (distance < (isLast ? k_ArriveDistance : k_WaypointDistance))
+                Vector3 toGoal = m_Goal.Value - transform.position;
+                toGoal.y = 0f;
+                float distance = toGoal.magnitude;
+                if (distance < k_ArriveDistance)
                 {
-                    m_PathIndex++;
-                    continue;
+                    m_Goal = null;
                 }
-                transform.rotation = Quaternion.LookRotation(toWaypoint);
-                walk = toWaypoint / distance * Mathf.Min(m_MoveSpeed * deltaTime, distance);
-                break;
+                else
+                {
+                    transform.rotation = Quaternion.LookRotation(toGoal);
+                    walk = toGoal / distance * Mathf.Min(m_MoveSpeed * deltaTime, distance);
+                }
             }
 
             m_VerticalSpeed = m_Controller.isGrounded ? -1f : m_VerticalSpeed - m_Gravity * deltaTime;
-            Vector3 knockback = m_Knockback * deltaTime;
-            m_Knockback = Vector3.Lerp(m_Knockback, Vector3.zero, 1f - Mathf.Exp(-m_KnockbackDrag * deltaTime));
 
             Vector3 before = transform.position;
-            m_Controller.Move(walk + knockback + Vector3.up * (m_VerticalSpeed * deltaTime));
+            m_Controller.Move(walk + Vector3.up * (m_VerticalSpeed * deltaTime));
 
             if (walk.sqrMagnitude > 0f)
             {
+                m_LastWalkTime = Time.time;
                 Vector3 moved = transform.position - before;
                 moved.y = 0f;
                 // Sliding along a wall still counts as progress; only near-zero movement is stuck.
                 m_StuckTime = moved.magnitude < walk.magnitude * 0.05f ? m_StuckTime + deltaTime : 0f;
                 if (m_StuckTime > k_StuckTimeout)
                 {
-                    if (m_Replans < k_MaxReplans)
-                    {
-                        m_Replans++;
-                        PlanPath();
-                    }
-                    else
-                    {
-                        m_Path.Clear();
-                    }
+                    m_Goal = null;
                 }
             }
+        }
+
+        void Reconcile()
+        {
+            if (!m_NetworkTransform.HasServerPosition)
+            {
+                return;
+            }
+
+            // While walking, the server trails behind so difference is expected.
+            var config = NetworkManager.NetworkConfig;
+            float latency = config.NetworkTransport.GetCurrentRtt(NetworkManager.ServerClientId) / 1000f + 2f / config.TickRate;
+            bool recentlyWalked = Time.time - m_LastWalkTime < latency + 0.1f;
+            float allowed = recentlyWalked ? m_MoveSpeed * latency + k_CorrectionTolerance : 0f;
+
+            Vector3 error = m_NetworkTransform.ServerPosition - transform.position;
+            float excess = error.magnitude - allowed;
+            if (excess <= 0f)
+            {
+                return;
+            }
+            if (excess > k_SnapDistance)
+            {
+                m_Goal = null;
+                Teleport(m_NetworkTransform.ServerPosition);
+                return;
+            }
+            float t = 1f - Mathf.Exp(-k_CorrectionSharpness * Time.deltaTime);
+            m_Controller.Move(error.normalized * (excess * t));
         }
     }
 }
