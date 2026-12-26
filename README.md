@@ -9,4 +9,4 @@ a persistent online arpg
 
 ## credits
 
-- "Low poly female base model" (https://skfb.ly/6UPX8) by Rekkimaru is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+- "Chibi Character Base – Cute & Stylized" (https://sketchfab.com/wishissue) by wishissue is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
