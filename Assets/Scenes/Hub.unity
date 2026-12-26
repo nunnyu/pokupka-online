@@ -72706,8 +72706,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c70a9f8c2243ab145bece962183e0594, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Offset: {x: 0, y: 10, z: -7}
+  m_Offset: {x: 0, y: 9, z: -9}
   m_FollowSharpness: 20
+  m_TurnSharpness: 12
+  m_TurnStep: 45
 --- !u!81 &2070291171
 AudioListener:
   m_ObjectHideFlags: 0
@@ -72726,7 +72728,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.21960784, g: 0.15500867, b: 0.14117648, a: 1}
+  m_BackGroundColor: {r: 0.04, g: 0.035, b: 0.06, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -72776,7 +72778,7 @@ Transform:
   m_GameObject: {fileID: 2070291169}
   serializedVersion: 2
   m_LocalRotation: {x: 0.45758155, y: 0, z: 0, w: 0.88916767}
-  m_LocalPosition: {x: 0, y: 14, z: -10}
+  m_LocalPosition: {x: 0, y: 15, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -72799,16 +72801,16 @@ MonoBehaviour:
   m_FogColor: {r: 0.04, g: 0.035, b: 0.06, a: 1}
   m_FogStart: 8
   m_FogEnd: 32
-  m_LanternColor: {r: 1, g: 0.62, b: 0.32, a: 1}
-  m_LanternIntensity: 1.4
-  m_LanternRange: 9
+  m_LanternColor: {r: 0.5330188, g: 0.514162, b: 0.49530524, a: 1}
+  m_LanternIntensity: 1.25
+  m_LanternRange: 6.48
   m_LanternHeight: 1.5
   m_Desaturation: 0.3
   m_Vignette: 0.6
   m_RenderHeight: 190
   m_SnapHeight: 190
   m_ColorLevels: 32
-  m_AffineStrength: 0
+  m_AffineStrength: 1
 --- !u!114 &2070291175
 MonoBehaviour:
   m_ObjectHideFlags: 0
