@@ -72811,6 +72811,17 @@ MonoBehaviour:
   m_SnapHeight: 190
   m_ColorLevels: 32
   m_AffineStrength: 1
+  m_Veins: 1
+  m_VeinDarkness: 0.288
+  m_VeinTint: {r: 1, g: 1, b: 1, a: 1}
+  m_VeinWidth: 0.047
+  m_VeinConcentration: 3
+  m_VeinPulseSpeed: 1.19
+  m_Rot: 0.26
+  m_RotColor: {r: 0, g: 0, b: 0, a: 1}
+  m_VeinStart: 0
+  m_VeinFull: 0
+  m_Breathing: 0.295
 --- !u!114 &2070291175
 MonoBehaviour:
   m_ObjectHideFlags: 0

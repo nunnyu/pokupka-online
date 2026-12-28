@@ -40,6 +40,30 @@ namespace Pokupka
         [SerializeField, Range(0f, 1f)]
         float m_AffineStrength = 1f;
 
+        [Header("Sickness")]
+        [SerializeField, Range(0f, 1f), Tooltip("Dark veins and rot, more of it further from the middle of the world")]
+        float m_Veins;
+        [SerializeField, Range(0f, 1f), Tooltip("How much veins darken the surface under them, 1 = black")]
+        float m_VeinDarkness = 0.85f;
+        [SerializeField, ColorUsage(false), Tooltip("Tints the darkened surface, white = keep its own color")]
+        Color m_VeinTint = Color.white;
+        [SerializeField, Range(0.01f, 0.3f)]
+        float m_VeinWidth = 0.07f;
+        [SerializeField, Range(0.25f, 3f), Tooltip("How closely packed the veins are")]
+        float m_VeinConcentration = 1f;
+        [SerializeField, Range(0f, 10f), Tooltip("Veins fade in and out in waves, 0 = always fully visible")]
+        float m_VeinPulseSpeed = 2.4f;
+        [SerializeField, Range(0f, 1f), Tooltip("Sickly patches between the veins")]
+        float m_Rot = 0.75f;
+        [SerializeField, ColorUsage(false), Tooltip("Color of the rot patches, darker = darker patches")]
+        Color m_RotColor = new Color(0.81f, 0.865f, 0.618f);
+        [SerializeField, Min(0f), Tooltip("Distance from the middle of the world where veins start")]
+        float m_VeinStart = 1f;
+        [SerializeField, Min(0f), Tooltip("Distance from the middle of the world where veins are at full strength")]
+        float m_VeinFull = 16f;
+        [SerializeField, Range(0f, 1f), Tooltip("Walls and props slowly swell")]
+        float m_Breathing;
+
         static readonly int k_SnapResolution = Shader.PropertyToID("_VertexSnapResolution");
         static readonly int k_LightDir = Shader.PropertyToID("_SunDirection");
         static readonly int k_LightColor = Shader.PropertyToID("_SunColor");
@@ -52,6 +76,12 @@ namespace Pokupka
         static readonly int k_Vignette = Shader.PropertyToID("_Vignette");
         static readonly int k_ColorLevels = Shader.PropertyToID("_ColorLevels");
         static readonly int k_AffineStrength = Shader.PropertyToID("_AffineStrength");
+        static readonly int k_Veins = Shader.PropertyToID("_Veins");
+        static readonly int k_VeinTint = Shader.PropertyToID("_VeinTint");
+        static readonly int k_RotColor = Shader.PropertyToID("_RotColor");
+        static readonly int k_VeinShape = Shader.PropertyToID("_VeinShape");
+        static readonly int k_VeinRange = Shader.PropertyToID("_VeinRange");
+        static readonly int k_Breathing = Shader.PropertyToID("_Breathing");
 
         Camera m_Camera;
         float m_OriginalRenderScale = -1f;
@@ -102,6 +132,12 @@ namespace Pokupka
             Shader.SetGlobalFloat(k_Vignette, m_Vignette);
             Shader.SetGlobalFloat(k_ColorLevels, m_ColorLevels);
             Shader.SetGlobalFloat(k_AffineStrength, m_AffineStrength);
+            Shader.SetGlobalFloat(k_Veins, m_Veins);
+            Shader.SetGlobalColor(k_VeinTint, m_VeinTint.linear * (1f - m_VeinDarkness));
+            Shader.SetGlobalColor(k_RotColor, m_RotColor.linear);
+            Shader.SetGlobalVector(k_VeinShape, new Vector4(m_VeinWidth, m_VeinConcentration, m_VeinPulseSpeed, m_Rot));
+            Shader.SetGlobalVector(k_VeinRange, new Vector4(m_VeinStart, Mathf.Max(m_VeinFull, m_VeinStart + 0.01f), 0f, 0f));
+            Shader.SetGlobalFloat(k_Breathing, m_Breathing);
 
             if (m_Camera.clearFlags != CameraClearFlags.SolidColor)
             {

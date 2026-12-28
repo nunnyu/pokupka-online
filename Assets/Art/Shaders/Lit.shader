@@ -58,6 +58,8 @@ Shader "Pokupka/Lit"
             positionCS.xy = round(positionCS.xy / positionCS.w * grid) / grid * positionCS.w;
             return positionCS;
         }
+
+        #include "Sickness.hlsl"
         ENDHLSL
 
         Pass
@@ -96,7 +98,7 @@ Shader "Pokupka/Lit"
                 UNITY_SETUP_INSTANCE_ID(input);
 
                 float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
-                float4 positionCS = SnapToPixelGrid(TransformWorldToHClip(positionWS));
+                float4 positionCS = SnapToPixelGrid(TransformWorldToHClip(Breathe(positionWS)));
                 output.positionCS = positionCS;
 
                 float2 uv = TRANSFORM_TEX(input.uv, _BaseMap);
@@ -131,7 +133,8 @@ Shader "Pokupka/Lit"
                 half lanternWrap = saturate(dot(normalize(input.normalWS), normalize(toLantern))) * 0.5 + 0.5;
                 half3 lighting = input.lighting + _LanternColor.rgb * lanternFalloff * lanternFalloff * lanternWrap;
 
-                half3 color = SampleBase(uv).rgb * _BaseColor.rgb * lighting;
+                half3 albedo = ApplyVeins(SampleBase(uv).rgb * _BaseColor.rgb, input.positionWS);
+                half3 color = albedo * lighting;
                 half luma = dot(color, half3(0.2126, 0.7152, 0.0722));
                 color = lerp(color, luma.xxx, _Desaturation);
                 color = lerp(color, _FogColor.rgb, input.fog);
@@ -182,7 +185,7 @@ Shader "Pokupka/Lit"
             {
                 DepthVaryings output;
                 UNITY_SETUP_INSTANCE_ID(input);
-                output.positionCS = SnapToPixelGrid(TransformObjectToHClip(input.positionOS.xyz));
+                output.positionCS = SnapToPixelGrid(TransformWorldToHClip(Breathe(TransformObjectToWorld(input.positionOS.xyz))));
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return output;
             }
