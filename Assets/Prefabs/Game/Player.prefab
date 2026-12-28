@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 5207341196023874411}
   - component: {fileID: 2688783563323865344}
   - component: {fileID: 8715540849052501575}
+  - component: {fileID: 4176209835561728403}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -202,9 +203,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 2100000, guid: 0262571eba834910b57e101684de2519, type: 2}
-  m_EyeOffset: {x: 0.1, y: 0.25, z: 0.21}
+  m_EyeOffset: {x: 0.1, y: 0.25, z: 0.175}
   m_BlinkDuration: 0.12
   m_BlinkInterval: {x: 2, y: 3}
+--- !u!114 &4176209835561728403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2299898313914675259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d461090b1727344a8fdee3c29812594, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_HairPrefab: {fileID: 2008554991581398079, guid: 61ca56e51ab54a745b765d186d4b34ce, type: 3}
 --- !u!1 &5512093817465102231
 GameObject:
   m_ObjectHideFlags: 0
