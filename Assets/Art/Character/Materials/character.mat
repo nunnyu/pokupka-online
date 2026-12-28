@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: character
-  m_Shader: {fileID: 4800000, guid: d22b19b89fa528144bbfe1dfcfa2b7cc, type: 3}
+  m_Shader: {fileID: 4800000, guid: 0b212038230899646bb4026cf56e0d59, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -27,10 +27,13 @@ Material:
         m_Texture: {fileID: 2800000, guid: 25b13ad02b2f4f30ad4b34e19321e4d4, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _OutfitMap:
+        m_Texture: {fileID: 2800000, guid: 8c54033ff4d14dcabe4b2c085f2f9ed2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _VertexSnap: 0
-    - _WorldUVScale: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
