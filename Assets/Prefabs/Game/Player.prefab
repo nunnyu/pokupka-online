@@ -119,8 +119,12 @@ MonoBehaviour:
   m_WorldHalfSize: 60
   m_HeldResendInterval: 0.1
   m_Gravity: 25
-  m_GroundLayer: Ground
-  m_CharacterLayer: Characters
+  m_GroundMask:
+    serializedVersion: 2
+    m_Bits: 128
+  m_CharacterMask:
+    serializedVersion: 2
+    m_Bits: 64
 --- !u!114 &2482730006718224568
 MonoBehaviour:
   m_ObjectHideFlags: 0

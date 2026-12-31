@@ -18,9 +18,9 @@ namespace Pokupka
         [SerializeField]
         float m_Gravity = 25f;
         [SerializeField]
-        string m_GroundLayer = "Ground";
+        LayerMask m_GroundMask;
         [SerializeField]
-        string m_CharacterLayer = "Characters";
+        LayerMask m_CharacterMask;
 
         const float k_StuckTimeout = 0.4f;
         const float k_ArriveDistance = 0.05f;
@@ -31,7 +31,6 @@ namespace Pokupka
         CharacterController m_Controller;
         PlayerNetworkTransform m_NetworkTransform;
         ClickSpark m_ClickSpark;
-        int m_GroundMask;
         int m_ClickMask;
 
         Vector3? m_Goal;
@@ -47,8 +46,7 @@ namespace Pokupka
             m_Controller = GetComponent<CharacterController>();
             m_NetworkTransform = GetComponent<PlayerNetworkTransform>();
             m_ClickSpark = GetComponent<ClickSpark>();
-            m_GroundMask = LayerMask.GetMask(m_GroundLayer);
-            m_ClickMask = ~LayerMask.GetMask(m_CharacterLayer, "UI", "Ignore Raycast");
+            m_ClickMask = ~(m_CharacterMask | LayerMask.GetMask("UI", "Ignore Raycast"));
         }
 
         public override void OnNetworkSpawn()
