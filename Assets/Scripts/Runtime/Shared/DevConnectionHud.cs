@@ -12,11 +12,6 @@ namespace Pokupka
         void OnGUI()
         {
             var networkManager = NetworkManager.Singleton;
-            if (networkManager == null)
-            {
-                return;
-            }
-
             // Kept away from the corners so it stays visible when the game view is zoomed in and crops the edges.
             float x = (Screen.width - k_Width) * 0.5f;
             if (!networkManager.IsClient && !networkManager.IsServer)

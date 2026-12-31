@@ -17,10 +17,6 @@ namespace Pokupka
 
         public void Play(Vector3 position)
         {
-            if (m_SparkPrefab == null)
-            {
-                return;
-            }
             if (m_Spark == null)
             {
                 m_Spark = Instantiate(m_SparkPrefab);
@@ -33,7 +29,7 @@ namespace Pokupka
 
         void Update()
         {
-            if (m_Age < 0f || m_Spark == null)
+            if (m_Age < 0f)
             {
                 return;
             }

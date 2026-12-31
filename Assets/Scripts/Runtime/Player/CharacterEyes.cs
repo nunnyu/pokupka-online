@@ -23,16 +23,9 @@ namespace Pokupka
         // We need to use Start() here because we don't want our material to be replaced by CharacterVisuals.
         void Start()
         {
+            Debug.Assert(m_Material != null, "Eye material is missing", this);
             var animator = GetComponentInChildren<Animator>();
-            if (m_Material == null || animator == null)
-            {
-                return;
-            }
             Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
-            if (head == null)
-            {
-                return;
-            }
             m_Eyes[0] = CreateEye(animator.transform, head, m_EyeOffset);
             m_Eyes[1] = CreateEye(animator.transform, head, new Vector3(-m_EyeOffset.x, m_EyeOffset.y, m_EyeOffset.z));
             ScheduleBlink();
@@ -40,6 +33,7 @@ namespace Pokupka
 
         void Update()
         {
+            // Start already gave an error, no need to repeat it every frame.
             if (m_Eyes[0] == null)
             {
                 return;

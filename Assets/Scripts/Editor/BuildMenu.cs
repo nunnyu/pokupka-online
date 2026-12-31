@@ -23,6 +23,7 @@ namespace Pokupka.Editor
         {
             if (!EditorUserBuildSettings.SwitchActiveBuildTarget(namedTarget, target))
             {
+                UnityEngine.Debug.LogError($"{target} build module is missing");
                 return;
             }
             BuildPipeline.BuildPlayer(new BuildPlayerOptions

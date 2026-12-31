@@ -24,12 +24,11 @@ namespace Pokupka
                 Destroy(m_Hair);
                 m_Hair = null;
             }
-            var animator = GetComponentInChildren<Animator>();
-            Transform head = animator != null ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
-            if (hairPrefab == null || head == null)
+            if (hairPrefab == null)
             {
                 return;
             }
+            Transform head = GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Head);
             m_Hair = Instantiate(hairPrefab, head, false);
             foreach (Transform child in m_Hair.GetComponentsInChildren<Transform>(true))
             {

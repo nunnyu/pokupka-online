@@ -14,20 +14,13 @@ namespace Pokupka
 
         void Awake()
         {
-            Transform root = m_Visuals != null ? m_Visuals : transform;
+            Debug.Assert(m_Material != null, "Character material is missing", this);
             int layer = LayerMask.NameToLayer(m_Layer);
             foreach (Transform child in GetComponentsInChildren<Transform>(true))
             {
-                if (layer >= 0)
-                {
-                    child.gameObject.layer = layer;
-                }
+                child.gameObject.layer = layer;
             }
-            if (m_Material == null)
-            {
-                return;
-            }
-            foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
+            foreach (var renderer in m_Visuals.GetComponentsInChildren<Renderer>(true))
             {
                 var materials = new Material[renderer.sharedMaterials.Length];
                 for (int i = 0; i < materials.Length; i++)

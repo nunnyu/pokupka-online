@@ -25,11 +25,8 @@ namespace Pokupka
         void Awake()
         {
             m_NetworkManager = GetComponent<NetworkManager>();
-            if (m_NetworkManager != null)
-            {
-                m_NetworkManager.OnClientDisconnectCallback += OnClientDisconnectCallback;
-                m_NetworkManager.ConnectionApprovalCallback = ApprovalCheck;
-            }
+            m_NetworkManager.OnClientDisconnectCallback += OnClientDisconnectCallback;
+            m_NetworkManager.ConnectionApprovalCallback = ApprovalCheck;
         }
 
         void ApprovalCheck(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)

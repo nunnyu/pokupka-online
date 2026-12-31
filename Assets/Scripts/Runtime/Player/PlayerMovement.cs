@@ -47,6 +47,7 @@ namespace Pokupka
             m_NetworkTransform = GetComponent<PlayerNetworkTransform>();
             m_ClickSpark = GetComponent<ClickSpark>();
             m_ClickMask = ~(m_CharacterMask | LayerMask.GetMask("UI", "Ignore Raycast"));
+            Debug.Assert(m_GroundMask != 0, "Ground Mask is empty", this);
         }
 
         public override void OnNetworkSpawn()
@@ -94,7 +95,7 @@ namespace Pokupka
         {
             var mouse = Mouse.current;
             var camera = Camera.main;
-            if (mouse == null || camera == null)
+            if (mouse == null)
             {
                 return;
             }
@@ -119,7 +120,7 @@ namespace Pokupka
             {
                 SetGoal(hit.point);
             }
-            if (clicked && m_ClickSpark != null)
+            if (clicked)
             {
                 m_ClickSpark.Play(hit.point);
             }

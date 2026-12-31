@@ -25,7 +25,7 @@ namespace Pokupka
 
         void Update()
         {
-            if (m_Animator == null || Time.deltaTime <= 0f)
+            if (Time.deltaTime <= 0f)
             {
                 return;
             }
