@@ -6,7 +6,7 @@ namespace Pokupka
 {
     // Drives the global settings of the shader and the low render resolution.
     [ExecuteAlways]
-    [RequireComponent(typeof(Camera))]
+    [RequireComponent(typeof(Camera), typeof(TopDownCamera))]
     public class WorldLook : MonoBehaviour
     {
         [SerializeField]
@@ -19,7 +19,7 @@ namespace Pokupka
         float m_FogStart = 8f;
         [SerializeField]
         float m_FogEnd = 32f;
-        [SerializeField, Tooltip("Warm light around the point the camera looks at")]
+        [SerializeField, Tooltip("Warm light around the player")]
         Color m_LanternColor = new Color(1f, 0.62f, 0.32f);
         [SerializeField]
         float m_LanternIntensity = 1.4f;
@@ -84,15 +84,18 @@ namespace Pokupka
         static readonly int k_Breathing = Shader.PropertyToID("_Breathing");
 
         Camera m_Camera;
+        TopDownCamera m_TopDownCamera;
         float m_OriginalRenderScale = -1f;
 
         void OnEnable()
         {
             m_Camera = GetComponent<Camera>();
+            m_TopDownCamera = GetComponent<TopDownCamera>();
             ApplyGlobals();
         }
 
-        void Update()
+        // Late, so the lantern uses where the player ended up this frame.
+        void LateUpdate()
         {
             ApplyGlobals();
             if (Application.isPlaying)
@@ -149,9 +152,14 @@ namespace Pokupka
             }
         }
 
-        // Where the camera's view meets the ground, which is the player for the top-down camera.
+        // On the player. Without one (in the editor), where the camera's view meets the ground.
         Vector3 GetLanternPosition()
         {
+            Transform player = m_TopDownCamera.Target;
+            if (player != null)
+            {
+                return new Vector3(player.position.x, m_LanternHeight, player.position.z);
+            }
             Vector3 forward = transform.forward;
             float distance = forward.y < -0.01f ? transform.position.y / -forward.y : 10f;
             Vector3 ground = transform.position + forward * distance;

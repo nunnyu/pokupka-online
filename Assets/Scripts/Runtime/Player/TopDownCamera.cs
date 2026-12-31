@@ -21,6 +21,8 @@ namespace Pokupka
         int m_TurnIndex;
         float m_Yaw;
 
+        public Transform Target => m_Target;
+
         void Start()
         {
             transform.rotation = Quaternion.LookRotation(-m_Offset);

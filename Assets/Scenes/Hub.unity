@@ -72802,15 +72802,15 @@ MonoBehaviour:
   m_FogStart: 8
   m_FogEnd: 32
   m_LanternColor: {r: 0.5330188, g: 0.514162, b: 0.49530524, a: 1}
-  m_LanternIntensity: 2.99
+  m_LanternIntensity: 2.28
   m_LanternRange: 2.89
-  m_LanternHeight: -0.61
+  m_LanternHeight: -0.35
   m_Desaturation: 0.3
   m_Vignette: 0.6
   m_RenderHeight: 230
   m_SnapHeight: 190
   m_ColorLevels: 32
-  m_AffineStrength: 1
+  m_AffineStrength: 0
   m_Veins: 1
   m_VeinDarkness: 0.288
   m_VeinTint: {r: 1, g: 1, b: 1, a: 1}
